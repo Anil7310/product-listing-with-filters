@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Indicraft Luxury Store</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    * {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Segoe UI', sans-serif;
+  padding: 20px;
+  background: #f8f1e4;
+  color: #3e2723;
+}
+
+header {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+header h1 {
+  font-size: 2.5rem;
+  color: #7b3f00;
+  font-weight: bold;
+}
+
+#searchInput {
+  padding: 12px;
+  width: 60%;
+  max-width: 420px;
+  margin-top: 10px;
+  border: 2px solid #d4af37;
+  border-radius: 25px;
+  outline: none;
+  font-size: 1rem;
+}
+
+#searchInput:focus {
+  box-shadow: 0 0 8px #d4af37;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 15px;
+  margin-bottom: 20px;
+  padding: 10px;
+  background: #fff4e1;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.filters select,
+.filters input[type="range"] {
+  padding: 8px;
+  font-size: 1rem;
+  border-radius: 8px;
+  border: 1px solid #d4af37;
+  background: white;
+}
+
+.product-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 25px;
+}
+
+.product-card {
+  background: #fff;
+  border-radius: 15px;
+  padding: 15px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  text-align: center;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.product-card:hover {
+  transform: scale(1.05);
+  box-shadow: 0 6px 18px rgba(0,0,0,0.2);
+}
+
+.product-card img {
+  width: 100%;
+  height: 200px;
+  object-fit: cover;
+  border-radius: 12px;
+}
+
+.product-card h3 {
+  margin-top: 12px;
+  font-size: 1.2rem;
+  color: #5d4037;
+}
+
+.product-card p {
+  margin: 6px 0;
+  font-size: 1rem;
+}
+
+footer {
+  text-align: center;
+  margin-top: 40px;
+  padding: 15px;
+  background: #7b3f00;
+  color: white;
+  border-radius: 12px;
+}
+    </style>
+</head>
+<body>
+  <header>
+    <h1>🪷 Indicraft Luxury Collection</h1>
+    <input type="text" id="searchInput" placeholder="🔍 Search our exquisite products..." />
+  </header>
+
+  <section class="filters">
+    <select id="categoryFilter">
+      <option value="all">All Categories</option>
+      <option value="wood">Wooden</option>
+      <option value="textile">Textile</option>
+      <option value="metal">Metal</option>
+    </select>
+
+    <label>
+      Max Price: <span id="priceValue">₹5000</span>
+    </label>
+    <input type="range" id="priceRange" min="0" max="5000" step="100" value="5000" />
+
+    <select id="sortFilter">
+      <option value="default">Sort by</option>
+      <option value="low-high">Price: Low to High</option>
+      <option value="high-low">Price: High to Low</option>
+    </select>
+  </section>
+
+  <main id="productList" class="product-list"></main>
+
+  <footer>
+    <p>© 2025 Indicraft | Crafted with Love & Luxury</p>
+  </footer>
+
+  <script>const products = [
+  { name: "Handcrafted Wooden Elephant", category: "wood", price: 1500, image: "https://i.ibb.co/chMHbL6d/download.webp" },
+  { name: "Luxury Silk Saree", category: "textile", price: 3200, image: "https://i.ibb.co/v6yzWrDh/msl-g4-96b6db65-95c7-48fc-b2dc-4f44b307fb7a.jpg" },
+  { name: "Metal Peacock Sculpture", category: "metal", price: 2800, image: "https://i.ibb.co/GQStY3mf/craftvatika-metal-peacock-wall-art-decor-hanging-sculpture-for-living-room-home-decoration-23-5-in-p.webp" },
+  { name: "Antique Wooden Clock", category: "wood", price: 2200, image: "https://i.ibb.co/m5gYpCsW/19th-century-renaissance-revival-carved-wood-wall-clock.jpg" },
+  { name: "Handwoven Cotton Fabric", category: "textile", price: 1200, image: "https://i.ibb.co/nsdQzfVZ/9b4cb370-44b4-420d-a88a-ba4d874faf35-c57193e1cab9374fd4bedf1d4d5d35b5.jpg" },
+  { name: "Golden Brass Lamp", category: "metal", price: 4000, image: "https://i.ibb.co/wNcXkR0W/7114io68g-WL-UF894-1000-QL80-1.jpg" }
+];
+
+const productList = document.getElementById("productList");
+const searchInput = document.getElementById("searchInput");
+const categoryFilter = document.getElementById("categoryFilter");
+const priceRange = document.getElementById("priceRange");
+const priceValue = document.getElementById("priceValue");
+const sortFilter = document.getElementById("sortFilter");
+
+function displayProducts(filteredProducts) {
+  productList.innerHTML = "";
+  if (filteredProducts.length === 0) {
+    productList.innerHTML = "<p>No products found.</p>";
+    return;
+  }
+  filteredProducts.forEach(product => {
+    const card = document.createElement("div");
+    card.className = "product-card";
+    card.innerHTML = `
+      <img src="${product.image}" alt="${product.name}" style="width:100%; height:320px; object-fit:cover; border-radius:12px;">
+      <h3 style="font-size:0.75rem; margin:8px 0; text-align:center;">${product.name}</h3>
+      <p style="color:#e63946; font-weight:bold; font-size:1rem; text-align:center;">₹${product.price}</p>
+    `;
+    productList.appendChild(card);
+  });
+}
+
+function filterProducts() {
+  const searchTerm = searchInput.value.toLowerCase();
+  const selectedCategory = categoryFilter.value;
+  const maxPrice = parseInt(priceRange.value);
+  const sortOption = sortFilter.value;
+
+  priceValue.textContent = `₹${maxPrice}`;
+
+  let filtered = products.filter(product => {
+    const matchesSearch = product.name.toLowerCase().includes(searchTerm);
+    const matchesCategory = selectedCategory === "all" || product.category === selectedCategory;
+    const matchesPrice = product.price <= maxPrice;
+    return matchesSearch && matchesCategory && matchesPrice;
+  });
+
+  if (sortOption === "low-high") {
+    filtered.sort((a, b) => a.price - b.price);
+  } else if (sortOption === "high-low") {
+    filtered.sort((a, b) => b.price - a.price);
+  }
+
+  displayProducts(filtered);
+}
+
+searchInput.addEventListener("input", filterProducts);
+categoryFilter.addEventListener("change", filterProducts);
+priceRange.addEventListener("input", filterProducts);
+sortFilter.addEventListener("change", filterProducts);
+
+// ✅ Initial load
+displayProducts(products);</script>
+</body>
+</html>
